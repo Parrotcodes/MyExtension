@@ -7,7 +7,7 @@
   const DEFAULT_SETTINGS = {
     defaultColor: "#ef4444",
     defaultSize: 4,
-    defaultTool: "marker",
+    defaultTool: "",
     enableShortcuts: true
   };
 
@@ -51,6 +51,7 @@
     sticky: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10l6-6V5a2 2 0 0 0-2-2Z"/><path d="M15 21v-6h6"/></svg>`,
     grid: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>`,
     crop: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M18 22V8a2 2 0 0 0-2-2H2"/></svg>`,
+    moon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>`,
     minimize: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/></svg>`,
     settings: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>`,
     close: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
@@ -66,6 +67,8 @@
       this.selectedEmoji = PRESET_EMOJIS[0];
       this.fillShapes = false;
       this.snapToGrid = false;
+      this.darkMode = false;
+      this.toolbarScale = 1;
       this.calloutCounter = 1;
       this.minimized = false;
 
@@ -117,7 +120,7 @@
         this.settings = { ...DEFAULT_SETTINGS, ...stored };
         this.color = this.settings.defaultColor;
         this.size = Number(this.settings.defaultSize) || DEFAULT_SETTINGS.defaultSize;
-        this.tool = this.settings.defaultTool || DEFAULT_SETTINGS.defaultTool;
+        this.tool = null;
       } catch {
         // Fallback to defaults if storage is unavailable
       }
@@ -198,6 +201,18 @@
             width: 274px;
             z-index: 2147483647;
           }
+          .pm-resize-handle {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            opacity: 0.55;
+            z-index: 2;
+          }
+          .pm-resize-handle:hover { opacity: 1; border-color: #38bdf8 !important; }
+          .pm-resize-nw { top: 3px; left: 3px; cursor: nwse-resize; border-top: 2px solid #94a3b8; border-left: 2px solid #94a3b8; border-top-left-radius: 5px; }
+          .pm-resize-ne { top: 3px; right: 3px; cursor: nesw-resize; border-top: 2px solid #94a3b8; border-right: 2px solid #94a3b8; border-top-right-radius: 5px; }
+          .pm-resize-sw { bottom: 3px; left: 3px; cursor: nesw-resize; border-bottom: 2px solid #94a3b8; border-left: 2px solid #94a3b8; border-bottom-left-radius: 5px; }
+          .pm-resize-se { bottom: 3px; right: 3px; cursor: nwse-resize; border-bottom: 2px solid #94a3b8; border-right: 2px solid #94a3b8; border-bottom-right-radius: 5px; }
           .pm-header {
             display: flex;
             align-items: center;
@@ -532,6 +547,7 @@
             </div>
             <span class="pm-meet-badge" id="pm-meet-badge">00:00</span>
             <div class="pm-header-actions">
+              <button class="pm-btn sm" id="pm-dark-btn" title="Page Dark Mode (Shift+Z)">${ICONS.moon}</button>
               <button class="pm-btn sm" id="pm-min-btn" title="Minimize / Expand">${ICONS.minimize}</button>
               <button class="pm-btn sm" id="pm-options-btn" title="Options">${ICONS.settings}</button>
               <button class="pm-btn sm" id="pm-close-btn" title="Exit (Esc)">${ICONS.close}</button>
@@ -623,6 +639,10 @@
               <span>&copy; 2026 <strong>ParrotRakhy</strong> &middot; Developer &amp; Founder</span>
             </div>
           </div>
+          <div class="pm-resize-handle pm-resize-nw" data-corner="nw" title="Drag to resize extension"></div>
+          <div class="pm-resize-handle pm-resize-ne" data-corner="ne" title="Drag to resize extension"></div>
+          <div class="pm-resize-handle pm-resize-sw" data-corner="sw" title="Drag to resize extension"></div>
+          <div class="pm-resize-handle pm-resize-se" data-corner="se" title="Drag to resize extension"></div>
         </div>
       `;
     }
@@ -655,6 +675,48 @@
       this.shadow.getElementById("pm-options-btn").addEventListener("click", () => {
         chrome.runtime.sendMessage({ type: "PAGE_MARKER_OPEN_OPTIONS" });
       });
+
+      // Extension UI 4-corner resize (min 75%, max 150%)
+      this.loadToolbarScale();
+
+      this.shadow.querySelectorAll("[data-corner]").forEach((handle) => {
+        let resizing = false;
+        let startX = 0;
+        let startY = 0;
+        let startScale = 1;
+        const corner = handle.dataset.corner;
+        const signX = corner.includes("w") ? -1 : 1;
+        const signY = corner.includes("n") ? -1 : 1;
+
+        handle.addEventListener("pointerdown", (e) => {
+          e.stopPropagation();
+          resizing = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          startScale = this.toolbarScale;
+          handle.setPointerCapture(e.pointerId);
+        });
+        handle.addEventListener("pointermove", (e) => {
+          if (!resizing) return;
+          const delta = ((e.clientX - startX) * signX + (e.clientY - startY) * signY) / 2;
+          this.applyToolbarScale(startScale + delta / 240, false);
+        });
+        handle.addEventListener("pointerup", (e) => {
+          if (!resizing) return;
+          resizing = false;
+          if (handle.hasPointerCapture?.(e.pointerId)) {
+            handle.releasePointerCapture(e.pointerId);
+          }
+          this.applyToolbarScale(this.toolbarScale, true);
+        });
+      });
+
+      // Dark Mode toggle
+      this.shadow.getElementById("pm-dark-btn").addEventListener("click", (e) => {
+        e.stopPropagation();
+        this.togglePageDarkMode();
+      });
+      this.loadDarkMode();
 
       // Minimize toggle
       this.shadow.getElementById("pm-min-btn").addEventListener("click", () => {
@@ -722,14 +784,105 @@
       });
 
       dragHandle.addEventListener("pointerup", (e) => {
+        if (!dragging) return;
         dragging = false;
-        dragHandle.releasePointerCapture(e.pointerId);
+        if (dragHandle.hasPointerCapture?.(e.pointerId)) {
+          dragHandle.releasePointerCapture(e.pointerId);
+        }
       });
 
       this.setColor(this.color);
       this.setSize(this.size);
       this.updateHistoryButtons();
       this.setupTabsAndModules();
+    }
+
+    async loadToolbarScale() {
+      try {
+        const res = await chrome.storage.local.get({ pm_toolbar_scale: 1 });
+        this.applyToolbarScale(Number(res.pm_toolbar_scale) || 1, false);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    async applyToolbarScale(scale, persist = true) {
+      const clamped = Math.max(0.75, Math.min(1.5, Math.round(scale * 100) / 100));
+      this.toolbarScale = clamped;
+      if (this.toolbar) {
+        this.toolbar.style.zoom = String(clamped);
+      }
+      if (persist) {
+        try {
+          await chrome.storage.local.set({ pm_toolbar_scale: clamped });
+        } catch {
+          // Ignore storage errors
+        }
+        this.showToast(`Extension size: ${Math.round(clamped * 100)}%`);
+      }
+    }
+
+    ensureDarkModeStyle() {
+      if (document.getElementById("page-marker-dark-style")) return;
+      const style = document.createElement("style");
+      style.id = "page-marker-dark-style";
+      style.textContent = `
+        html.pm-dark-html {
+          background-color: #111827 !important;
+        }
+        body.pm-dark-mode {
+          filter: invert(1) hue-rotate(180deg) !important;
+          background-color: #ffffff !important;
+          min-height: 100vh !important;
+        }
+        body.pm-dark-mode img,
+        body.pm-dark-mode video,
+        body.pm-dark-mode picture,
+        body.pm-dark-mode iframe {
+          filter: invert(1) hue-rotate(180deg) !important;
+        }
+      `;
+      (document.head || document.documentElement).appendChild(style);
+    }
+
+    async loadDarkMode() {
+      try {
+        const res = await chrome.storage.local.get({ pm_dark_hosts: {} });
+        const hosts = res.pm_dark_hosts || {};
+        if (hosts[location.hostname]) {
+          this.applyPageDarkMode(true, false);
+        }
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    async applyPageDarkMode(enable, persist = true) {
+      this.darkMode = Boolean(enable);
+      this.ensureDarkModeStyle();
+      document.documentElement.classList.toggle("pm-dark-html", this.darkMode);
+      if (document.body) {
+        document.body.classList.toggle("pm-dark-mode", this.darkMode);
+      }
+      const btn = this.shadow?.getElementById("pm-dark-btn");
+      if (btn) btn.classList.toggle("active", this.darkMode);
+
+      if (persist) {
+        try {
+          const res = await chrome.storage.local.get({ pm_dark_hosts: {} });
+          const hosts = res.pm_dark_hosts || {};
+          if (this.darkMode) hosts[location.hostname] = true;
+          else delete hosts[location.hostname];
+          await chrome.storage.local.set({ pm_dark_hosts: hosts });
+        } catch {
+          // Ignore storage errors
+        }
+        this.showToast(this.darkMode ? "Page Dark Mode enabled" : "Page Dark Mode disabled");
+      }
+    }
+
+    togglePageDarkMode() {
+      this.applyPageDarkMode(!this.darkMode, true);
     }
 
     setupTabsAndModules() {
@@ -888,18 +1041,21 @@
           popover.classList.toggle("open", tool === "emoji");
         }
       }
-      this.tool = tool;
+      this.tool = tool || null;
+      if (this.tool !== "pointer") {
+        this.selectedIndex = -1;
+      }
       this.shadow.querySelectorAll("[data-tool]").forEach((btn) => {
-        btn.classList.toggle("active", btn.dataset.tool === tool);
+        btn.classList.toggle("active", Boolean(this.tool) && btn.dataset.tool === this.tool);
       });
 
       if (this.canvas) {
-        if (tool === "pointer") {
+        if (!this.tool || this.tool === "pointer") {
           this.canvas.style.pointerEvents = "none";
           this.canvas.style.cursor = "default";
         } else {
           this.canvas.style.pointerEvents = "auto";
-          this.canvas.style.cursor = tool === "text" ? "text" : "crosshair";
+          this.canvas.style.cursor = this.tool === "text" || this.tool === "sticky" ? "text" : "crosshair";
         }
       }
     }
@@ -959,6 +1115,7 @@
       if (this.undoStack.length === 0) return;
       this.redoStack.push(JSON.parse(JSON.stringify(this.items)));
       this.items = this.undoStack.pop();
+      this.selectedIndex = -1;
       this.updateHistoryButtons();
       this.render();
     }
@@ -967,6 +1124,7 @@
       if (this.redoStack.length === 0) return;
       this.undoStack.push(JSON.parse(JSON.stringify(this.items)));
       this.items = this.redoStack.pop();
+      this.selectedIndex = -1;
       this.updateHistoryButtons();
       this.render();
     }
@@ -1065,7 +1223,7 @@
     }
 
     handlePointerDown(e) {
-      if (e.button !== 0) return;
+      if (e.button !== 0 || !this.tool) return;
 
       if (this.tool === "pointer") {
         const pt = this.toDocPoint(e);
@@ -1180,8 +1338,7 @@
           return;
         }
         // Auto-switch between webpage interaction and object selection
-        const target = e.composedPath?.()[0];
-        if (this.host && this.host.contains(target)) return;
+        if (this.host && (e.target === this.host || this.host.contains(e.target))) return;
         const pt = this.toDocPoint(e);
         if (this.selectedIndex >= 0 && this.items[this.selectedIndex] && this.isOverResizeHandle(pt, this.items[this.selectedIndex])) {
           this.canvas.style.pointerEvents = "auto";
@@ -1225,7 +1382,9 @@
         this.isMovingItem = false;
         this.isResizingItem = false;
         this.dragOriginalBounds = null;
-        this.canvas.releasePointerCapture?.(e.pointerId);
+        if (this.canvas.hasPointerCapture?.(e.pointerId)) {
+          this.canvas.releasePointerCapture(e.pointerId);
+        }
         if (this.dragOriginalItem) {
           this.undoStack.push(
             JSON.parse(
@@ -1249,7 +1408,9 @@
       if (!this.isDrawing || !this.currentItem) return;
 
       this.isDrawing = false;
-      this.canvas.releasePointerCapture?.(e.pointerId);
+      if (this.canvas.hasPointerCapture?.(e.pointerId)) {
+        this.canvas.releasePointerCapture(e.pointerId);
+      }
 
       const finished = this.currentItem;
       this.currentItem = null;
@@ -1346,6 +1507,7 @@
         this._erasedInStroke = true;
       }
       this.items.splice(hitIndex, 1);
+      this.selectedIndex = -1;
       this.render();
 
       if (!this.isErasing) {
@@ -1888,6 +2050,7 @@
         J: () => this.setTool("emoji"),
         W: () => this.setTool("cropSnap"),
         G: () => this.shadow.getElementById("pm-snap-btn")?.click(),
+        Z: () => this.togglePageDarkMode(),
         P: () => this.setTool("pointer"),
         M: () => this.setTool("pointer"),
         U: () => this.undo(),

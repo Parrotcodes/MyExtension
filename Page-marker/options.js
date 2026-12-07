@@ -1,7 +1,7 @@
 const DEFAULT_SETTINGS = {
   defaultColor: "#ef4444",
   defaultSize: 4,
-  defaultTool: "marker",
+  defaultTool: "",
   enableShortcuts: true
 };
 
