@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Page Marker - Options</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      background: #0f172a;
+      color: #f8fafc;
+      display: flex;
+      justify-content: center;
+    }
+    .card {
+      width: 100%;
+      max-width: 540px;
+      background: #1e293b;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 16px 40px rgba(0,0,0,0.35);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .subtitle {
+      margin: 0 0 22px;
+      font-size: 13px;
+      color: #94a3b8;
+    }
+    .field {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .field label { font-size: 14px; font-weight: 500; }
+    select, input[type="color"], input[type="range"] { cursor: pointer; }
+    select {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+    .range-wrap { display: flex; align-items: center; gap: 10px; }
+    .range-val { width: 34px; text-align: right; font-size: 13px; color: #cbd5e1; }
+    .footer {
+      margin-top: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .btn {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:hover { background: #dc2626; }
+    .status { font-size: 13px; color: #4ade80; min-height: 18px; }
+    .shortcuts {
+      margin-top: 26px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+    .shortcuts h2 { margin: 0 0 12px; font-size: 15px; color: #e2e8f0; }
+    .sc-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+      font-size: 13px;
+    }
+    .sc-row { display: flex; justify-content: space-between; color: #cbd5e1; }
+    kbd {
+      background: #0f172a;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-size: 11px;
+      color: #f8fafc;
+    }
+    .policy-box {
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+    .policy-box h2 { margin: 0 0 10px; font-size: 15px; color: #e2e8f0; }
+    .policy-box h3 { margin: 12px 0 4px; font-size: 13px; color: #f8fafc; }
+    .policy-box ul { margin: 4px 0 8px 18px; padding: 0; }
+    .policy-box li { margin-bottom: 4px; }
+    .btn-secondary {
+      background: rgba(255,255,255,0.1);
+      color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.16);
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-secondary:hover { background: rgba(255,255,255,0.18); }
+    .copyright-footer {
+      margin-top: 22px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255,255,255,0.08);
+      text-align: center;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+    .copyright-footer strong { color: #f8fafc; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Page Marker Options</h1>
+    <p class="subtitle">Customize your default drawing tools and keyboard shortcuts.</p>
+
+    <div class="field">
+      <label for="defaultTool">Default Tool</label>
+      <select id="defaultTool">
+        <option value="marker">Marker</option>
+        <option value="highlighter">Highlighter</option>
+        <option value="pointer">Pointer / Move</option>
+        <option value="line">Straight Line</option>
+        <option value="rect">Rectangle</option>
+        <option value="circle">Circle</option>
+        <option value="arrow">Arrow</option>
+        <option value="callout">Numbered Callout</option>
+        <option value="emoji">Emoji Stamp</option>
+        <option value="text">Text</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="defaultColor">Default Color</label>
+      <input type="color" id="defaultColor" value="#ef4444" />
+    </div>
+
+    <div class="field">
+      <label for="defaultSize">Default Size</label>
+      <div class="range-wrap">
+        <input type="range" id="defaultSize" min="1" max="32" value="4" />
+        <span class="range-val" id="defaultSizeVal">4px</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="enableShortcuts">Enable Keyboard Shortcuts</label>
+      <input type="checkbox" id="enableShortcuts" checked />
+    </div>
+
+    <div class="footer">
+      <span class="status" id="status"></span>
+      <button class="btn" id="saveBtn">Save Settings</button>
+    </div>
+
+    <div class="shortcuts">
+      <h2>Keyboard Shortcuts</h2>
+      <div class="sc-grid">
+        <div class="sc-row"><span>Marker</span><kbd>Shift + D</kbd></div>
+        <div class="sc-row"><span>Highlighter</span><kbd>Shift + H</kbd></div>
+        <div class="sc-row"><span>Eraser</span><kbd>Shift + E</kbd></div>
+        <div class="sc-row"><span>Text Tool</span><kbd>Shift + T</kbd></div>
+        <div class="sc-row"><span>Pointer / Move</span><kbd>Shift + P / M</kbd></div>
+        <div class="sc-row"><span>Straight Line</span><kbd>Shift + L</kbd></div>
+        <div class="sc-row"><span>Rectangle</span><kbd>Shift + B</kbd></div>
+        <div class="sc-row"><span>Circle</span><kbd>Shift + C</kbd></div>
+        <div class="sc-row"><span>Arrow</span><kbd>Shift + A</kbd></div>
+        <div class="sc-row"><span>UML Dashed Arrow</span><kbd>Shift + V</kbd></div>
+        <div class="sc-row"><span>UML Diamond</span><kbd>Shift + Q</kbd></div>
+        <div class="sc-row"><span>Sticky Note</span><kbd>Shift + Y</kbd></div>
+        <div class="sc-row"><span>Snap to Grid</span><kbd>Shift + G</kbd></div>
+        <div class="sc-row"><span>Region Snap</span><kbd>Shift + W</kbd></div>
+        <div class="sc-row"><span>Numbered Callout</span><kbd>Shift + N</kbd></div>
+        <div class="sc-row"><span>Emoji Stamp</span><kbd>Shift + J</kbd></div>
+        <div class="sc-row"><span>Undo</span><kbd>Shift + U / Ctrl+Z</kbd></div>
+        <div class="sc-row"><span>Redo</span><kbd>Shift + R / Ctrl+Y</kbd></div>
+        <div class="sc-row"><span>Clear All</span><kbd>Shift + X</kbd></div>
+        <div class="sc-row"><span>Copy Screenshot</span><kbd>Shift + K</kbd></div>
+        <div class="sc-row"><span>Save PNG</span><kbd>Shift + S</kbd></div>
+        <div class="sc-row"><span>Exit Overlay</span><kbd>Esc</kbd></div>
+      </div>
+    </div>
+
+    <div class="policy-box">
+      <h2>Privacy Policy &amp; Google Chrome Web Store Compliance</h2>
+      <h3>1. Zero Data Collection (100% Local Processing)</h3>
+      <p>
+        Page Marker operates entirely locally in your browser. We do not collect, transmit, sell, or share any personal information, browsing history, webpage contents, annotations, screenshots, meeting notes, or recordings with external servers or third parties.
+      </p>
+
+      <h3>2. Permissions Justification</h3>
+      <ul>
+        <li><strong>activeTab:</strong> Used strictly when you click the extension icon to toggle the annotation overlay or capture a visible-tab screenshot.</li>
+        <li><strong>scripting:</strong> Used to inject the local overlay modules (<code>meeting.js</code>, <code>games.js</code>, <code>content.js</code>) into the active tab upon user action.</li>
+        <li><strong>storage:</strong> Used only to save your preferences (<code>chrome.storage.sync</code>) and local meeting history/notes (<code>chrome.storage.local</code>).</li>
+        <li><strong>Screen Recording (getDisplayMedia):</strong> Initiated only when you explicitly click <strong>REC</strong>; browser-native permission is required and recordings are saved directly to your device.</li>
+      </ul>
+
+      <h3>3. Chrome Web Store Limited Use &amp; User Control</h3>
+      <p>
+        This extension complies with Google Chrome Web Store Developer Program Policies: single-purpose user-initiated execution, no background tracking, no remote code execution, and no ads.
+      </p>
+      <button class="btn-secondary" id="clearMeetingDataBtn">Clear Local Meeting History</button>
+      <span class="status" id="clearStatus" style="margin-left:10px;"></span>
+    </div>
+
+    <div class="copyright-footer">
+      &copy; 2026 <strong>ParrotRakhy</strong> &mdash; Developer &amp; Founder. All rights reserved.
+    </div>
+  </div>
+  <script src="options.js"></script>
+</body>
+</html>

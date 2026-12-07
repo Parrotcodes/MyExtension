@@ -1,0 +1,44 @@
+{
+    "manifest_version": 3,
+    "name": "Vehicle X-Ray AI: Used Car Arbitrage & Mechanic X-Ray",
+    "version": "1.0.0",
+    "description": "Injects live dealer buyback margins, mechanic rehab estimators, seller contact extractors, and 4-car comparison on car portals.",
+    "permissions": [
+        "storage",
+        "activeTab",
+        "scripting"
+    ],
+    "host_permissions": [
+        "*://*.cars24.com/*",
+        "*://*.spinny.com/*",
+        "*://*.carwale.com/*",
+        "*://*.cardekho.com/*",
+        "*://*.olx.in/*",
+        "*://*.autotempest.com/*",
+        "*://*.autotrader.com/*",
+        "*://*.copart.com/*",
+        "*://*.pollinations.ai/*"
+    ],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "action": {},
+    "content_scripts": [
+        {
+            "matches": [
+                "*://*.cars24.com/*",
+                "*://*.spinny.com/*",
+                "*://*.carwale.com/*",
+                "*://*.cardekho.com/*",
+                "*://*.olx.in/*",
+                "*://*.autotempest.com/*",
+                "*://*.autotrader.com/*",
+                "*://*.copart.com/*"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "run_at": "document_idle"
+        }
+    ]
+}

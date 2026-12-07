@@ -1,0 +1,29 @@
+{
+    "manifest_version": 3,
+    "name": "StudioPulse: Free AI Transcript, X-Ray & Tools for YouTube™",
+    "version": "2.0.0",
+    "description": "Native YouTube™ AI companion with live searchable transcripts, creator SEO X-Ray, hidden tag extractor, 400% audio booster, and notes.",
+    "permissions": [
+        "storage",
+        "activeTab"
+    ],
+    "host_permissions": [
+        "*://*.youtube.com/*",
+        "*://*.pollinations.ai/*"
+    ],
+    "background": {
+        "service_worker": "background.js"
+    },
+    "action": {},
+    "content_scripts": [
+        {
+            "matches": [
+                "*://*.youtube.com/*"
+            ],
+            "js": [
+                "content.js"
+            ],
+            "run_at": "document_idle"
+        }
+    ]
+}
